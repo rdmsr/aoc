@@ -1,20 +1,13 @@
 import Data.Char (isSpace)
 import Data.List (sortOn)
 import Data.Ord (Down (..))
-import Debug.Trace
-import System.Environment (getArgs, getProgName)
+import System.Environment (getArgs)
 
 data Color = Red | Orange | Yellow | Green | Blue | Violet
   deriving (Show, Eq, Enum)
 
-parseTarg :: Char -> Maybe Color
-parseTarg 'r' = Just Red
-parseTarg 'o' = Just Orange
-parseTarg 'y' = Just Yellow
-parseTarg 'g' = Just Green
-parseTarg 'b' = Just Blue
-parseTarg 'v' = Just Violet
-parseTarg c = trace ("Unexpected char: " ++ show c) Nothing
+parseColor :: Char -> Maybe Color
+parseColor c = lookup c (zip "roygbv" [Red ..])
 
 distanceFromPos :: Color -> Color -> Int
 distanceFromPos cur targ
@@ -34,7 +27,7 @@ solution2 lst cur sum =
 parseFile :: String -> Maybe [Color]
 parseFile contents = do
   let cleaned = filter (not . isSpace) contents
-  traverse parseTarg cleaned
+  traverse parseColor cleaned
 
 readFileFromArg :: IO (Maybe String)
 readFileFromArg = do
