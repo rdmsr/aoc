@@ -1,5 +1,6 @@
 import Data.Char (isSpace)
 import Data.List (sortOn)
+import Data.Maybe (listToMaybe)
 import Data.Ord (Down (..))
 import System.Environment (getArgs)
 
@@ -25,24 +26,13 @@ solution2 lst cur sum =
    in solution1 sorted cur sum
 
 parseFile :: String -> Maybe [Color]
-parseFile contents = do
-  let cleaned = filter (not . isSpace) contents
-  traverse parseColor cleaned
-
-readFileFromArg :: IO (Maybe String)
-readFileFromArg = do
-  args <- getArgs
-  case args of
-    (firstArg : _) -> Just <$> readFile firstArg
-    [] -> return Nothing
+parseFile = traverse parseColor . filter (not . isSpace)
 
 main :: IO ()
 main = do
-  maybeContents <- readFileFromArg
-  case maybeContents >>= parseFile of
+  mContents <- getArgs >>= traverse readFile . listToMaybe
+  case mContents >>= parseFile of
     Nothing -> putStrLn "bad file"
     Just dirs -> do
-      let sol = solution1 dirs Red 0
-      let sol2 = solution2 dirs Red 0
-      print sol
-      print sol2
+      print $ solution1 dirs Red 0
+      print $ solution2 dirs Red 0
